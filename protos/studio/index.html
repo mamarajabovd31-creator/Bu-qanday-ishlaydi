@@ -675,6 +675,9 @@ const BRAND = {
   'sora':         { g: 'linear-gradient(135deg,#0b0b0b,#4a4a4a 60%,#d9d9d9)', l: 'S', f: ['Hikoya', '12 s gacha'] },
   'voice':        { g: 'linear-gradient(135deg,#2b1055,#7b2ff7 55%,#f107a3)', l: 'E', f: ['Diktor', '10 000 belgi'] }
 };
+// AI rasmlar (bosh sahifadagi bilan bir xil) — gradient zaxira bo'lib qoladi
+const BRAND_IMG = { nano:'cat', 'nano-pro':'gold', seedream:'tea', kling:'mount', 'veo-fast':'ocean', kling3:'desert', seedance:'neon', 'seedance-pro':'space', veo:'forest', sora:'robot', voice:'wave' };
+Object.keys(BRAND_IMG).forEach(k => { if (BRAND[k]) { BRAND[k].g = `url(../ai/${BRAND_IMG[k]}.webp) center/cover no-repeat,` + BRAND[k].g; BRAND[k].l = ''; } });
 const IDEAS = [
   "Kosmonavt mushuk Oy yuzasida sakramoqda, kinematografik, sekin harakat",
   "Toshkent kechasi, yomg'ir, neon chiroqlar, kamera sekin oldinga suriladi",
