@@ -722,6 +722,7 @@ function goLabel(){
   return `${IC.play}${m.kind === 'video' ? 'Video yaratish' : m.kind === 'audio' ? 'Ovoz yaratish' : 'Rasm yaratish'}${price ? `<span class="gp">${money(price)}</span>` : ''}`;
 }
 function render(){
+  kindChanged();
   renderHome();
   const m = MODELS[S.model];
   const card = ([k, v]) => {
@@ -830,6 +831,9 @@ document.addEventListener('click', e => {
 /* ---------- Rasm yuklash (telefonda kichraytiriladi) ---------- */
 $('file').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
+  await setImageFrom(f); e.target.value = '';
+});
+async function setImageFrom(f){
   const img = new Image(); img.src = URL.createObjectURL(f);
   await img.decode().catch(() => {});
   const max = 1536, k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
@@ -838,8 +842,19 @@ $('file').addEventListener('change', async e => {
   S.image = c.toDataURL('image/jpeg', 0.88);
   $('thumb').src = S.image; $('upPrev').classList.remove('hide'); $('upBtn').classList.add('hide');
   $('upInfo').textContent = `${c.width}×${c.height} · ${Math.max(1, Math.round(S.image.length * .75 / 1024))} KB`;
-  e.target.value = ''; render();
-});
+  render();
+}
+// Tur (rasm/video/ovoz) almashganda eski natija ekranda qolib ketmasin
+function clearResult(){
+  $('prog').classList.add('hide'); $('res').innerHTML = ''; $('res').dataset.u = '';
+  try { vpSet('idle', 0); } catch (e) {}
+}
+let lastKind = null;
+function kindChanged(){
+  const k = MODELS[S.model] && MODELS[S.model].kind;
+  if (lastKind && k !== lastKind && !S.busy) { try { if (VP.state === 'done' || VP.state === 'error') clearResult(); } catch (e) {} }
+  lastKind = k;
+}
 $('rm').onclick = () => { S.image = null; $('upPrev').classList.add('hide'); $('upBtn').classList.remove('hide'); render(); };
 // Davomiylik slayderi: barmoq bilan surish yoki bosish
 function durFromX(x){
@@ -1189,8 +1204,19 @@ function showProg(job){
     if (!$('res').dataset.u || $('res').dataset.u !== u) {
       $('res').dataset.u = u;
       $('res').innerHTML = (job.kind === 'video' ? `<video src="${esc(u)}" controls playsinline autoplay loop muted></video>` : job.kind === 'audio' ? `<div class="aud"><span class="aic">${IC.audio}</span><div><b>${esc(job.voice || 'Ovoz')}</b><small>MP3 · «Tarix»da saqlandi</small></div></div><audio src="${esc(u)}" controls preload="metadata"></audio>` : `<img src="${esc(u)}" alt="">`) +
-        `<div class="acts"><a href="${esc(u)}" target="_blank" rel="noopener">${IC.dl}Yuklab olish</a><button id="again">${IC.spark}Yana yaratish</button></div>`;
-      $('again').onclick = () => { $('prog').classList.add('hide'); $('res').innerHTML = ''; $('res').dataset.u = ''; vpSet('idle', 0); scrollTo({ top: 0, behavior: 'smooth' }); };
+        `<div class="acts"><a href="${esc(u)}" target="_blank" rel="noopener">${IC.dl}Yuklab olish</a>${job.kind === 'image' ? `<button id="toVid">${IC.video}Videoga aylantirish</button>` : ''}<button id="again">${IC.spark}Yana yaratish</button></div>`;
+      $('again').onclick = () => { clearResult(); scrollTo({ top: 0, behavior: 'smooth' }); };
+      if ($('toVid')) $('toVid').onclick = async () => {
+        const b = $('toVid'); b.disabled = true; b.textContent = 'Tayyorlanmoqda…';
+        try {
+          const blob = await (await fetch(u)).blob();
+          const f = Object.entries(MODELS).find(([, v]) => v.kind === 'video' && v.tier !== 'pro');
+          if (f) S.model = f[0];
+          clearResult(); lastKind = 'video';
+          await setImageFrom(blob);
+          scrollTo({ top: 0, behavior: 'smooth' }); toast('Rasm videoga yuklandi — endi harakatni yozing');
+        } catch (e) { b.disabled = false; b.textContent = 'Videoga aylantirish'; toast('Rasmni olib bo\'lmadi, uni yuklab olib qayta yuklang'); }
+      };
     }
     return;
   }
