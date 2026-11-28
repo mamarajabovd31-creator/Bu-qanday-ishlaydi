@@ -198,7 +198,15 @@ section{padding:64px 0}
 .mcard .info{position:absolute;left:14px;right:14px;bottom:14px;z-index:2}
 .mcard h3{margin:0;font:700 18px/1.2 var(--fd)}
 .mcard p{margin:4px 0 10px;font-size:13px;color:#ffffffc0;line-height:1.35}
-.mcard .pr{display:inline-flex;font:800 13px var(--fb);color:var(--gold2);background:rgba(0,0,0,.4);border:1px solid rgba(245,195,90,.3);padding:4px 10px;border-radius:9px}
+.mcard .pr{display:inline-flex;align-items:baseline;gap:6px;font:800 13px var(--fb);color:var(--gold2);background:rgba(0,0,0,.45);border:1px solid rgba(245,195,90,.3);padding:4px 10px;border-radius:9px}
+s.old{font-weight:600;color:#ffffff80;text-decoration-thickness:1.5px}
+.off{font:800 10px var(--fd);color:#fff;background:linear-gradient(135deg,#ff4f6d,#ff7a3d);padding:4px 7px;border-radius:8px}
+.promo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between;margin-bottom:14px;padding:16px 20px;border-radius:18px;
+  background:linear-gradient(100deg,rgba(255,79,109,.18),rgba(245,195,90,.14) 60%,rgba(155,140,255,.12));border:1px solid rgba(255,122,61,.35)}
+.promo b{font:700 17px var(--fd)}
+.promo span{color:var(--muted);font-size:14.5px}
+.ptable .r b s{margin-right:6px}
+.eyebrow.hot{color:#fff;background:linear-gradient(90deg,rgba(255,79,109,.3),rgba(245,195,90,.22));border-color:rgba(255,122,61,.45)}
 
 /* ---------- Vositalar (bento) ---------- */
 .bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:190px;gap:14px}
@@ -312,7 +320,7 @@ footer .fb{font-family:var(--fs);letter-spacing:.06em}
 <main>
   <div class="hero">
     <div class="wrap">
-      <span class="eyebrow">O'zbek tilidagi AI studiya <span>· πρῶτος</span></span>
+      <span class="eyebrow hot">🎉 Ochilish narxlari — 38% gacha arzon <span>· πρῶτος</span></span>
       <h1>G'oyangizni yozing — <em>video va rasm</em> tayyor</h1>
       <p class="lead">Kling, Veo, Seedance, Sora va Nano Banana bitta oynada. O'zbekcha yozasiz, narx so'mda, natija bir necha daqiqada.</p>
 
@@ -341,7 +349,7 @@ footer .fb{font-family:var(--fs);letter-spacing:.06em}
         <button type="button">Samarqand Registoni, kinematografik tong</button>
       </div>
       <div class="trust">
-        <span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Google bilan bir tugmada kirish</span>
+        <span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Obunasiz — faqat yaratganingizga to'laysiz</span>
         <span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Payme va Click, narx so'mda</span>
         <span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Xato bo'lsa pul qaytadi</span>
       </div>
@@ -390,7 +398,8 @@ footer .fb{font-family:var(--fs);letter-spacing:.06em}
 
   <section id="narxlar">
     <div class="wrap">
-      <div class="sh"><div><span class="kicker">Narxlar</span><h2>Obuna yo'q — faqat yaratganingiz uchun</h2><p>Balansni so'mda to'ldirasiz, har bir ish uchun aniq narx yechiladi.</p></div></div>
+      <div class="sh"><div><span class="kicker">Narxlar</span><h2>Obuna yo'q — faqat yaratganingiz uchun</h2><p>Oylik to'lov yo'q. Balansni so'mda to'ldirasiz, har bir ish uchun aniq narx yechiladi.</p></div></div>
+      <div class="promo"><div><b>Ochilish narxlari</b><br><span>Sayt endigina ochildi — hozircha barcha modellar arzonroq. Rasm 690 so'mdan, video 5 900 so'mdan.</span></div><span class="off" id="maxOff">−38% gacha</span></div>
       <div class="packs">
         <div class="pk"><b>10 000 <small>so'm</small></b><span>sinab ko'rish uchun</span></div>
         <div class="pk"><b>30 000 <small>so'm</small></b><span>bir nechta Reels</span></div>
@@ -486,15 +495,16 @@ footer .fb{font-family:var(--fs);letter-spacing:.06em}
     ['voice','ElevenLabs ovoz','audio','std','Matndan diktor ovozi, 10 000 belgigacha','E','linear-gradient(135deg,#2b1055,#f107a3)','a-wave']
   ];
   var KN = { video:'Video', image:'Rasm', audio:'Ovoz' };
-  var P = {};
+  var P = {}, W = {};
 
   function rail(){
     $('rail').innerHTML = M.map(function(m){
       var p = P[m[0]];
+      var off = p && W[m[0]] > p ? Math.round((1 - p / W[m[0]]) * 100) : 0;
       return '<a class="mcard" href="studio/" data-m="' + m[0] + '"><div class="art ' + m[7] + ' grain"></div>' +
-        '<div class="tag"><span>' + KN[m[2]] + '</span>' + (m[3] === 'pro' ? '<span class="pro">PREMIUM</span>' : '') + '</div>' +
+        '<div class="tag"><span>' + KN[m[2]] + '</span>' + (m[3] === 'pro' ? '<span class="pro">PREMIUM</span>' : '') + (off >= 5 ? '<span class="off">−' + off + '%</span>' : '') + '</div>' +
         '<div class="info"><h3>' + esc(m[1]) + '</h3><p>' + esc(m[4]) + '</p>' +
-        (p ? '<span class="pr">' + fmt(p) + " so'm" + (m[2] === 'audio' ? ' / 1000 belgi' : m[2] === 'video' ? 'dan' : '') + '</span>' : '<span class="pr">Studiyada</span>') +
+        (p ? '<span class="pr">' + (W[m[0]] > p ? '<s class="old">' + fmt(W[m[0]]) + '</s>' : '') + fmt(p) + " so'm" + (m[2] === 'audio' ? ' / 1000 belgi' : m[2] === 'video' ? 'dan' : '') + '</span>' : '<span class="pr">Studiyada</span>') +
         '</div></a>';
     }).join('');
   }
@@ -518,7 +528,7 @@ footer .fb{font-family:var(--fs);letter-spacing:.06em}
     $('q').placeholder = PH[k];
     price();
   }
-  function price(){ var v = P[DEF[kind]]; $('pPrice').textContent = v ? '· ' + fmt(v) + " so'm" : ''; }
+  function price(){ var v = P[DEF[kind]]; $('pPrice').textContent = v ? '· ' + fmt(v) + " so'm" + (kind === 'audio' ? '' : '') : ''; }
   document.querySelector('.ctabs').addEventListener('click', function(e){ var b = e.target.closest('[data-k]'); if (b) setKind(b.dataset.k); });
   function go(text){
     try { if (text) localStorage.setItem('protos_prompt', text); localStorage.setItem('protos_kind', kind); } catch (e) {}
@@ -557,17 +567,23 @@ footer .fb{font-family:var(--fs);letter-spacing:.06em}
   setKind('video');
 
   // Haqiqiy narxlar serverdan
+  function key(m){ var d = m.durations && m.durations.length ? m.durations[0] : '0', r = m.res && m.res.length ? m.res[0] : ''; return d + '|' + r + '|1'; }
   function first(m){
     if (m.kind === 'audio') { if (!m.rate) return 0; var rr = m.rate.round || 1; return Math.max(m.rate.min, Math.ceil(m.rate.perChar * 1000 / rr - 1e-9) * rr); }
-    var d = m.durations && m.durations.length ? m.durations[0] : '0', r = m.res && m.res.length ? m.res[0] : '';
-    return (m.prices || {})[d + '|' + r + '|1'] || 0;
+    return (m.prices || {})[key(m)] || 0;
   }
-  function fill(){ [].forEach.call(document.querySelectorAll('[data-p]'), function(el){ var v = P[el.dataset.p]; el.textContent = v ? fmt(v) + " so'm" : 'Studiyada'; }); }
+  function was(m){ return (m.was || {})[key(m)] || 0; }
+  function fill(){ [].forEach.call(document.querySelectorAll('[data-p]'), function(el){
+    var v = P[el.dataset.p], o = W[el.dataset.p];
+    el.innerHTML = v ? (o > v ? '<s class="old">' + fmt(o) + '</s>' : '') + fmt(v) + " so'm" : 'Studiyada';
+  }); }
   var API = window.PROTOS_API || '';
   if (!API) { fill(); return; }
   fetch(API + '/ai/models?cur=uzs').then(function(r){ return r.json(); }).then(function(d){
     if (!d || !d.models) return;
-    for (var k in d.models) P[k] = first(d.models[k]);
+    var mx = 0;
+    for (var k in d.models) { P[k] = first(d.models[k]); var w = was(d.models[k]); if (d.models[k].kind === 'audio' && w) W[k] = Math.max(w, 0); else W[k] = w; if (W[k] > P[k]) mx = Math.max(mx, Math.round((1 - P[k] / W[k]) * 100)); }
+    if (mx) $('maxOff').textContent = '−' + mx + '% gacha';
     fill(); rail(); price();
   }).catch(fill);
 })();
