@@ -268,6 +268,11 @@ textarea:focus{border-color:var(--blue2);box-shadow:0 0 0 2px rgba(155,140,255,.
 .vc small{font-size:10.5px;color:var(--muted);line-height:1.25;overflow:hidden;text-overflow:ellipsis}
 .vc.on{border-color:var(--blue2);background:linear-gradient(rgba(155,140,255,.28),rgba(123,108,240,.16));color:#fff;box-shadow:0 0 0 1px var(--blue2) inset}
 .vc.on small{color:#D6D0FF}
+.vc .vt{flex:1}
+.vc .vplay{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid #3a4190;background:rgba(255,255,255,.06);color:#fff;cursor:pointer;transition:background .2s,border-color .2s}
+.vc .vplay:hover{background:rgba(155,140,255,.28);border-color:var(--blue2)}
+.vc .vplay svg{width:13px;height:13px;fill:currentColor}
+.vc .vplay.playing{background:var(--blue2);border-color:var(--blue2)}
 .txtup{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:14px;border:1.5px dashed #353c85;border-radius:14px;padding:14px;cursor:pointer;text-align:center}
 .txtup b{font-size:13px}
 .txtup small{font-size:11px;color:var(--muted)}
@@ -685,6 +690,31 @@ const IDEAS = [
   "Choyxonada bug'lanayotgan choy, yaqin kadr, iliq yorug'lik"
 ];
 
+// Ovoz namunasi (ElevenLabs preview) va chiroyli nom
+const VPREV = {
+  daniel: 'https://api.us.elevenlabs.io/v1/voices/onwK4e9ZLuTAKqWW03F9/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJwcmVtYWRlIiwiZmlsZW5hbWUiOiI3ZWVlMDIzNi0xYTcyLTRiODYtYjMwMy01ZGNhZGMwMDdiYTkubXAzIiwidGltZXN0YW1wIjoxNzk2NjE5NjAwMDAwMDAwfQ%3D%3D',
+  george: 'https://api.us.elevenlabs.io/v1/voices/JBFqnCBsd6RMkjVDRZzb/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJwcmVtYWRlIiwiZmlsZW5hbWUiOiJlNjIwNmQxYS0wNzIxLTQ3ODctYWFmYi0wNmE2ZTcwNWNhYzUubXAzIiwidGltZXN0YW1wIjoxNzk2NjE5NjAwMDAwMDAwfQ%3D%3D',
+  brian: 'https://api.us.elevenlabs.io/v1/voices/nPczCjzI2devNBz1zQrb/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJwcmVtYWRlIiwiZmlsZW5hbWUiOiIyZGQzZTcyYy00ZmQzLTQyZjEtOTNlYS1hYmM1ZDRlNWFhMWQubXAzIiwidGltZXN0YW1wIjoxNzk2NjE5NjAwMDAwMDAwfQ%3D%3D',
+  bill: 'https://storage.googleapis.com/eleven-public-prod/premade/voices/pqHfZKP75CvOlQylNhV4/d782b3ff-84ba-4029-848c-acf01285524d.mp3',
+  alice: 'https://storage.googleapis.com/eleven-public-prod/premade/voices/Xb7hH8MSUJpSbSDYk0k2/d10f7534-11f6-41fe-a012-2de1e482d336.mp3',
+  ben: 'https://storage.googleapis.com/eleven-public-prod/custom/voices/aTTiK3YzK3dXETpuDE2h/yyLoue2p52RyHoDlXIeU.mp3',
+  otto: 'https://storage.googleapis.com/eleven-public-prod/custom/voices/FTNCalFNG5bRnkkaP5Ug/MQ8WiEa4ozV4HevPeMba.mp3',
+  lea: 'https://storage.googleapis.com/eleven-public-prod/custom/voices/7eVMgwCnXydb3CikjV7a/zMitELWPfkgqNXLr2X9t.mp3',
+  susi: 'https://storage.googleapis.com/eleven-public-prod/voices/v3V1d2rk6528UrLKRuy8/8aab3a1d-2faf-4de4-b229-f3a2ebb21c43.mp3'
+};
+const vName = v => (v.name && v.name.length <= 14) ? v.name : v.key.charAt(0).toUpperCase() + v.key.slice(1);
+const VP_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>', VP_STOP = '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+let vAudio = null, vAudioKey = '';
+function vPreview(key){
+  if (vAudio) { vAudio.pause(); vAudio = null; }
+  if (vAudioKey === key) { vAudioKey = ''; vMark(); return; }
+  const url = VPREV[key]; if (!url) return;
+  vAudio = new Audio(url); vAudioKey = key;
+  vAudio.onended = vAudio.onerror = () => { vAudio = null; vAudioKey = ''; vMark(); };
+  vAudio.play().catch(() => { vAudio = null; vAudioKey = ''; vMark(); });
+  vMark();
+}
+function vMark(){ document.querySelectorAll('[data-play]').forEach(b => { const on = b.dataset.play === vAudioKey; b.classList.toggle('playing', on); b.innerHTML = on ? VP_STOP : VP_PLAY; }); }
 const S = { pack: 0, pay: { payme: false, click: false }, user: null, voice: 'daniel', lang: 'de', tab: 'home', model: 'kling', aspect: '9:16', duration: '5', audio: true, res: '', image: null, busy: false, balance: null, free: false, pct: 0, packs: [10000, 30000, 50000, 100000, 250000] };
 const $ = id => document.getElementById(id);
 const IC = {
@@ -771,13 +801,13 @@ function render(){
   if (isA) {
     const vs = m.voices || [];
     if (!vs.find(v => v.key === S.voice) && vs[0]) S.voice = vs[0].key;
-    $('voices').innerHTML = vs.map(v => `<button class="vc ${v.key === S.voice ? 'on' : ''}" data-voice="${esc(v.key)}"><span class="va">${esc(v.name[0])}</span><span class="vt"><b>${esc(v.name)}</b><small>${esc(v.desc)}</small></span></button>`).join('');
+    $('voices').innerHTML = vs.map(v => `<button class="vc ${v.key === S.voice ? 'on' : ''}" data-voice="${esc(v.key)}"><span class="va">${esc(vName(v)[0])}</span><span class="vt"><b>${esc(vName(v))}</b><small>${esc(v.desc)}</small></span>${VPREV[v.key] ? `<span class="vplay${v.key === vAudioKey ? ' playing' : ''}" role="button" aria-label="Tinglash" data-play="${esc(v.key)}">${v.key === vAudioKey ? VP_STOP : VP_PLAY}</span>` : ''}</button>`).join('');
     const L = m.langs || {};
     if (!L[S.lang]) S.lang = Object.keys(L)[0] || 'de';
     $('langs').innerHTML = Object.entries(L).map(([k, n]) => `<button class="${k === S.lang ? 'on' : ''}" data-lang="${k}">${esc(n[0].toUpperCase() + n.slice(1))}</button>`).join('');
     fitEnum($('langs'));
     const vv = vs.find(v => v.key === S.voice);
-    $('voiceSum').textContent = [vv ? vv.name : '', (L[S.lang] || '')].filter(Boolean).join(' · ');
+    $('voiceSum').textContent = [vv ? vName(vv) : '', (L[S.lang] || '')].filter(Boolean).join(' · ');
   }
   $('go').innerHTML = goLabel();
   if (!S.image) $('upBtn').innerHTML = `<span class="dic">${IC.up}</span><b>Rasm yuklash</b><small>Galereyadan tanlang · JPG, PNG</small>`;
@@ -800,6 +830,8 @@ document.addEventListener('click', e => {
   if (kb) { if (MODELS[S.model].kind !== kb.dataset.k) { const f = Object.entries(MODELS).find(([, v]) => v.kind === kb.dataset.k && v.tier !== 'pro') || Object.entries(MODELS).find(([, v]) => v.kind === kb.dataset.k); if (f) S.model = f[0]; } try { tgApp.HapticFeedback.selectionChanged(); } catch (er) {} render(); return; }
   const ds = e.target.closest('[data-dstep]');
   if (ds) { const L = MODELS[S.model].durations, i = L.indexOf(S.duration) + +ds.dataset.dstep; if (L[i]) { S.duration = L[i]; render(); } try { tgApp.HapticFeedback.selectionChanged(); } catch (er) {} return; }
+  const pb = e.target.closest('[data-play]');
+  if (pb) { e.preventDefault(); e.stopPropagation(); vPreview(pb.dataset.play); return; }
   const vb = e.target.closest('[data-voice]');
   if (vb) { S.voice = vb.dataset.voice; try { tgApp.HapticFeedback.selectionChanged(); } catch (er) {} render(); return; }
   const lb = e.target.closest('[data-lang]');
@@ -937,7 +969,7 @@ function vpSync(){
   const m = MODELS[S.model];
   $('vpInfo').innerHTML = `<b>Kamera ko'rinishi</b><span>(1) ${KN[m.kind] || 'Video'} | ${esc(m.name)}</span>`;
   const hideAspect = m.kind === 'video' && m.imgAspect === false && S.image;
-  if (m.kind === 'audio') { const vv = (m.voices || []).find(v => v.key === S.voice); $('fLabel').textContent = [vv ? vv.name : '', (m.langs || {})[S.lang] || ''].filter(Boolean).join(' · '); layoutFrame(); if (VP.state === 'idle') vpSet('idle', 0); if (VP.ok) VP.setObject('video', false); return; }
+  if (m.kind === 'audio') { const vv = (m.voices || []).find(v => v.key === S.voice); $('fLabel').textContent = [vv ? vName(vv) : '', (m.langs || {})[S.lang] || ''].filter(Boolean).join(' · '); layoutFrame(); if (VP.state === 'idle') vpSet('idle', 0); if (VP.ok) VP.setObject('video', false); return; }
   $('fLabel').textContent = [hideAspect ? 'rasm o\'lchami' : (S.aspect === 'auto' ? 'Avto' : S.aspect + (AW[S.aspect] ? ' ' + AW[S.aspect] : '')), m.durations.length ? S.duration + ' s' : '', S.res].filter(Boolean).join(' · ');
   layoutFrame();
   if (VP.state === 'idle') vpSet('idle', 0);
